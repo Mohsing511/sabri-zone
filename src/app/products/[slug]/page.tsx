@@ -3,16 +3,21 @@ import { supabase } from "@/lib/supabase"
 import AddToCartButton from "@/components/product/AddToCartButton"
 
 export default async function ProductDetail({ params }: any) {
-  const { data: product } = await supabase
+ const resolvedParams = await params
+
+  const { data: product, error } = await supabase
     .from("products")
-    .select(`
-      *,
-      product_images (*)
-    `)
-    .eq("slug", params.slug)
+    .select(`*, product_images (*)`)
+    .eq("slug", resolvedParams.slug.toLowerCase())
     .single()
 
-  if (!product) return <div>Product not found</div>
+  if (error) {
+    return <div>Error: {error.message}</div>
+  }
+
+  if (!product) {
+    return <div>Product not found</div>
+  }
 
   return (
     <div className="p-6">
